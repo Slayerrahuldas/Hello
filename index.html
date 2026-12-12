@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Quick Note For You</title>
+  <style>
+    :root {
+      --bg-dark: #0f1117;
+      --bg-glow: #1e2436;
+      --env-front: #f4efe6;
+      --env-flap: #e8e0d2;
+      --env-shadow: rgba(0, 0, 0, 0.45);
+      --seal-red: #8c2d38;
+      --seal-highlight: #b03a48;
+      --paper-bg: #fcf9f2;
+      --ink-color: #262422;
+      --accent: #7a3e48;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at center, var(--bg-glow) 0%, var(--bg-dark) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--ink-color);
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    .particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: 
+        radial-gradient(1.5px 1.5px at 20% 30%, rgba(255,255,255,0.25), transparent),
+        radial-gradient(1px 1px at 70% 20%, rgba(255,255,255,0.2), transparent),
+        radial-gradient(1.5px 1.5px at 40% 80%, rgba(255,255,255,0.18), transparent),
+        radial-gradient(1px 1px at 85% 65%, rgba(255,255,255,0.22), transparent);
+      animation: floatBg 12s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatBg {
+      from { transform: translateY(0px); }
+      to { transform: translateY(-12px); }
+    }
+
+    .stage {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .envelope-wrapper {
+      width: 320px;
+      height: 210px;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+      perspective: 1000px;
+    }
+
+    .envelope-wrapper:hover {
+      transform: translateY(-4px);
+    }
+
+    .envelope-wrapper.opened {
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.92) translateY(20px);
+    }
+
+    .envelope-body {
+      position: absolute;
+      inset: 0;
+      background: var(--env-front);
+      border-radius: 10px;
+      box-shadow: 0 22px 45px var(--env-shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 22px;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .envelope-body::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: 
+        linear-gradient(135deg, rgba(0,0,0,0.03) 50%, transparent 50%),
+        linear-gradient(225deg, rgba(0,0,0,0.03) 50%, transparent 50%);
+      pointer-events: none;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 118px;
+      background: var(--env-flap);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.6s ease;
+      z-index: 3;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .envelope-wrapper.cracking .envelope-flap {
+      transform: rotateX(180deg);
+    }
+
+    .wax-seal {
+      position: absolute;
+      top: 86px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, var(--seal-highlight), var(--seal-red));
+      box-shadow: 
+        0 6px 14px rgba(0, 0, 0, 0.35),
+        inset 0 2px 4px rgba(255, 255, 255, 0.25),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.4);
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.35s ease, opacity 0.35s ease;
+    }
+
+    .wax-seal::after {
+      content: '\2726';
+      color: rgba(255, 235, 220, 0.85);
+      font-size: 22px;
+      border: 1.5px solid rgba(255, 235, 220, 0.35);
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .envelope-wrapper.cracking .wax-seal {
+      transform: translateX(-50%) scale(1.25);
+      opacity: 0;
+    }
+
+    .envelope-label {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.25rem;
+      font-style: italic;
+      color: #4a453e;
+      letter-spacing: 0.03em;
+      z-index: 2;
+    }
+
+    .tap-hint {
+      margin-top: 18px;
+      color: rgba(255, 255, 255, 0.65);
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      animation: pulse 2s infinite;
+      transition: opacity 0.4s ease;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 0.95; }
+    }
+
+    .letter-card {
+      display: none;
+      width: 100%;
+      background: var(--paper-bg);
+      border-radius: 12px;
+      padding: 32px 26px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+      position: relative;
+      border: 1px solid #e6dfd3;
+      animation: unfoldLetter 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .letter-card.visible {
+      display: block;
+    }
+
+    @keyframes unfoldLetter {
+      from {
+        opacity: 0;
+        transform: translateY(25px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .letter-header {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.1rem;
+      color: #857d73;
+      margin-bottom: 18px;
+      border-bottom: 1px solid #ece5d8;
+      padding-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .letter-body {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 1.15rem;
+      line-height: 1.65;
+      color: var(--ink-color);
+      min-height: 210px;
+    }
+
+    .letter-line {
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+      margin-bottom: 14px;
+    }
+
+    .letter-line.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .signature {
+      margin-top: 18px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .reply-section {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px dashed #dcd3c4;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+      pointer-events: none;
+    }
+
+    .reply-section.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .reply-prompt {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #4a453e;
+      margin-bottom: 10px;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 8px;
+      flex-direction: column;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #d5cbbd;
+      border-radius: 8px;
+      background: #fffdf9;
+      font-size: 0.95rem;
+      color: var(--ink-color);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-submit:hover {
+      background: #633039;
+    }
+
+    .btn-submit:active {
+      transform: scale(0.99);
+    }
+
+    .feedback-msg {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: #2e6b4e;
+      text-align: center;
+      font-weight: 500;
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="particles"></div>
+
+  <div class="stage">
+    <div class="envelope-wrapper" id="envelope" onclick="openLetter()">
+      <div class="envelope-flap"></div>
+      <div class="wax-seal"></div>
+      <div class="envelope-body">
+        <span class="envelope-label">A Quick Note For You</span>
+      </div>
+    </div>
+    <p class="tap-hint" id="tapHint">Tap the seal to open</p>
+
+    <div class="letter-card" id="letterCard">
+      <div class="letter-header">
+        <span>Hello there,</span>
+        <span>&#10022;</span>
+      </div>
+
+      <div class="letter-body" id="letterBody">
+        <p class="letter-line">I know this is a little unconventional, so thank you for opening this.</p>
+        <p class="letter-line">I saw you in the shop and thought you had a really great vibe, and I knew I&#8217;d regret it if I didn't say hi.</p>
+        <p class="letter-line">I&#8217;m usually a bit shy about approaching someone out of the blue, so I made this quick digital note instead of stumbling over my words.</p>
+        <p class="letter-line">No pressure at all&#8212;I&#8217;d just love to grab a coffee or chat sometime if you&#8217;re free.</p>
+        <p class="letter-line signature">&#8212; Kirill</p>
+      </div>
+
+      <div class="reply-section" id="replySection">
+        <p class="reply-prompt">If you're open to it, drop your Instagram or number:</p>
+        <div class="input-group">
+          <input type="text" id="contactInput" placeholder="@yourhandle or phone number" />
+          <button class="btn-submit" onclick="handleReply()">Share &amp; Copy</button>
+        </div>
+        <p class="feedback-msg" id="feedbackMsg"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Optional: Add your WhatsApp number with country code (e.g. "919876543210")
+    // if you want her phone to open WhatsApp directly when she taps Share.
+    const YOUR_WHATSAPP_NUMBER = "";
+
+    function openLetter() {
+      const envelope = document.getElementById('envelope');
+      const tapHint = document.getElementById('tapHint');
+      const letterCard = document.getElementById('letterCard');
+
+      envelope.classList.add('cracking');
+      tapHint.style.opacity = '0';
+
+      setTimeout(() => {
+        envelope.classList.add('opened');
+        envelope.style.display = 'none';
+        tapHint.style.display = 'none';
+        letterCard.classList.add('visible');
+        revealLines();
+      }, 650);
+    }
+
+    function revealLines() {
+      const lines = document.querySelectorAll('.letter-line');
+      lines.forEach((line, index) => {
+        setTimeout(() => {
+          line.classList.add('show');
+        }, 400 + index * 950);
+      });
+
+      setTimeout(() => {
+        document.getElementById('replySection').classList.add('show');
+      }, 400 + lines.length * 950);
+    }
+
+    function handleReply() {
+      const val = document.getElementById('contactInput').value.trim();
+      const feedback = document.getElementById('feedbackMsg');
+
+      if (!val) {
+        feedback.style.color = '#8c2d38';
+        feedback.textContent = 'Type your handle or number first!';
+        return;
+      }
+
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(val).catch(() => {});
+      }
+
+      if (YOUR_WHATSAPP_NUMBER) {
+        const text = encodeURIComponent("Hey! Saw your digital note - here is my contact: " + val);
+        window.open("https://wa.me/" + YOUR_WHATSAPP_NUMBER + "?text=" + text, "_blank");
+      }
+
+      feedback.style.color = '#2e6b4e';
+      feedback.textContent = 'Saved! Thanks for making my day.';
+    }
+  </script>
+</body>
+</html>
