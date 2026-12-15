@@ -15,450 +15,43 @@
   <meta property="og:url" content="https://slayerrahuldas.github.io/Hello/" />
   <meta property="og:type" content="website" />
 
-  <style>
-    :root {
-      --bg-dark: #0f1117;
-      --bg-glow: #1e2436;
-      --env-front: #f4efe6;
-      --env-flap: #e8e0d2;
-      --env-shadow: rgba(0, 0, 0, 0.45);
-      --seal-red: #8c2d38;
-      --seal-highlight: #b03a48;
-      --paper-bg: #fcf9f2;
-      --ink-color: #262422;
-      --accent: #7a3e48;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      min-height: 100vh;
-      background: radial-gradient(circle at center, var(--bg-glow) 0%, var(--bg-dark) 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      color: var(--ink-color);
-      padding: 20px;
-      overflow-x: hidden;
-    }
-
-    .particles {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      background-image: 
-        radial-gradient(1.5px 1.5px at 20% 30%, rgba(255,255,255,0.25), transparent),
-        radial-gradient(1px 1px at 70% 20%, rgba(255,255,255,0.2), transparent),
-        radial-gradient(1.5px 1.5px at 40% 80%, rgba(255,255,255,0.18), transparent),
-        radial-gradient(1px 1px at 85% 65%, rgba(255,255,255,0.22), transparent);
-      animation: floatBg 12s ease-in-out infinite alternate;
-    }
-
-    @keyframes floatBg {
-      from { transform: translateY(0px); }
-      to { transform: translateY(-12px); }
-    }
-
-    .stage {
-      width: 100%;
-      max-width: 420px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      position: relative;
-      z-index: 2;
-    }
-
-    .envelope-wrapper {
-      width: 320px;
-      height: 210px;
-      position: relative;
-      cursor: pointer;
-      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.85s ease;
-      perspective: 1000px;
-    }
-
-    .envelope-wrapper:hover {
-      transform: translateY(-4px);
-    }
-
-    .envelope-wrapper.opened {
-      pointer-events: none;
-      opacity: 0;
-      transform: scale(0.92) translateY(28px);
-    }
-
-    .envelope-body {
-      position: absolute;
-      inset: 0;
-      background: var(--env-front);
-      border-radius: 10px;
-      box-shadow: 0 22px 45px var(--env-shadow);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      padding-bottom: 22px;
-      border: 1px solid rgba(0, 0, 0, 0.06);
-      z-index: 1;
-    }
-
-    .envelope-body::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: 
-        linear-gradient(135deg, rgba(0,0,0,0.03) 50%, transparent 50%),
-        linear-gradient(225deg, rgba(0,0,0,0.03) 50%, transparent 50%);
-      pointer-events: none;
-    }
-
-    .letter-peek {
-      position: absolute;
-      top: 14px;
-      left: 16px;
-      right: 16px;
-      height: 170px;
-      background: var(--paper-bg);
-      border-radius: 6px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
-      z-index: 2;
-      transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1);
-      transform: translateY(0);
-    }
-
-    .envelope-wrapper.flap-open .letter-peek {
-      transform: translateY(-56px);
-    }
-
-    .envelope-flap {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 118px;
-      background: var(--env-flap);
-      clip-path: polygon(0 0, 100% 0, 50% 100%);
-      transform-origin: top center;
-      transition: transform 1s cubic-bezier(0.34, 1.56, 0.64, 1);
-      z-index: 4;
-      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.12));
-    }
-
-    .envelope-wrapper.flap-open .envelope-flap {
-      transform: rotateX(180deg);
-      z-index: 1;
-    }
-
-    .wax-seal-container {
-      position: absolute;
-      top: 84px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 66px;
-      height: 66px;
-      z-index: 5;
-      pointer-events: none;
-    }
-
-    .seal-piece {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, var(--seal-highlight), var(--seal-red));
-      box-shadow: 
-        0 6px 14px rgba(0, 0, 0, 0.35),
-        inset 0 2px 4px rgba(255, 255, 255, 0.25),
-        inset 0 -3px 6px rgba(0, 0, 0, 0.4);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease;
-    }
-
-    .seal-piece::after {
-      content: '\2726';
-      color: rgba(255, 235, 220, 0.88);
-      font-size: 23px;
-      border: 1.5px solid rgba(255, 235, 220, 0.38);
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .piece-tl {
-      clip-path: polygon(0 0, 52% 0, 48% 26%, 51% 49%, 25% 53%, 0 48%);
-    }
-
-    .piece-tr {
-      clip-path: polygon(52% 0, 100% 0, 100% 52%, 74% 47%, 51% 49%, 48% 26%);
-    }
-
-    .piece-bl {
-      clip-path: polygon(0 48%, 25% 53%, 51% 49%, 47% 75%, 52% 100%, 0 100%);
-    }
-
-    .piece-br {
-      clip-path: polygon(51% 49%, 74% 47%, 100% 52%, 100% 100%, 52% 100%, 47% 75%);
-    }
-
-    .crack-lines {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 6;
-      opacity: 0;
-      transition: opacity 0.45s ease;
-      filter: drop-shadow(0 0 4px rgba(255, 215, 175, 0.9));
-    }
-
-    .wax-seal-container.show-cracks .crack-lines {
-      opacity: 1;
-    }
-
-    .wax-seal-container.show-cracks .piece-tl {
-      transform: translate(-2.5px, -2.5px) rotate(-2deg);
-    }
-    .wax-seal-container.show-cracks .piece-tr {
-      transform: translate(2.5px, -2.5px) rotate(2deg);
-    }
-    .wax-seal-container.show-cracks .piece-bl {
-      transform: translate(-2.5px, 2.5px) rotate(-2deg);
-    }
-    .wax-seal-container.show-cracks .piece-br {
-      transform: translate(2.5px, 2.5px) rotate(2deg);
-    }
-
-    @keyframes dropBottomRight {
-      0%   { transform: translate(2.5px, 2.5px) rotate(2deg); opacity: 1; }
-      25%  { transform: translate(9px, 14px) rotate(12deg); opacity: 1; }
-      100% { transform: translate(26px, 135px) rotate(48deg); opacity: 0; }
-    }
-
-    @keyframes dropBottomLeft {
-      0%   { transform: translate(-2.5px, 2.5px) rotate(-2deg); opacity: 1; }
-      25%  { transform: translate(-10px, 14px) rotate(-14deg); opacity: 1; }
-      100% { transform: translate(-28px, 140px) rotate(-52deg); opacity: 0; }
-    }
-
-    @keyframes dropTopRight {
-      0%   { transform: translate(2.5px, -2.5px) rotate(2deg); opacity: 1; }
-      25%  { transform: translate(11px, 6px) rotate(16deg); opacity: 1; }
-      100% { transform: translate(32px, 145px) rotate(58deg); opacity: 0; }
-    }
-
-    @keyframes dropTopLeft {
-      0%   { transform: translate(-2.5px, -2.5px) rotate(-2deg); opacity: 1; }
-      25%  { transform: translate(-11px, 6px) rotate(-16deg); opacity: 1; }
-      100% { transform: translate(-32px, 145px) rotate(-58deg); opacity: 0; }
-    }
-
-    .piece-br.drop {
-      animation: dropBottomRight 1.15s cubic-bezier(0.55, 0.06, 0.68, 0.19) forwards;
-    }
-
-    .piece-bl.drop {
-      animation: dropBottomLeft 1.15s cubic-bezier(0.55, 0.06, 0.68, 0.19) forwards;
-    }
-
-    .piece-tr.drop {
-      animation: dropTopRight 1.15s cubic-bezier(0.55, 0.06, 0.68, 0.19) forwards;
-    }
-
-    .piece-tl.drop {
-      animation: dropTopLeft 1.15s cubic-bezier(0.55, 0.06, 0.68, 0.19) forwards;
-    }
-
-    .wax-seal-container.hide-cracks .crack-lines {
-      opacity: 0;
-      transition: opacity 0.25s ease;
-    }
-
-    .envelope-label {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 1.25rem;
-      font-style: italic;
-      color: #4a453e;
-      letter-spacing: 0.03em;
-      z-index: 3;
-      position: relative;
-    }
-
-    .tap-hint {
-      margin-top: 18px;
-      color: rgba(255, 255, 255, 0.7);
-      font-size: 0.85rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      animation: pulse 2s infinite;
-      transition: opacity 0.5s ease;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 0.45; }
-      50% { opacity: 0.95; }
-    }
-
-    .letter-card {
-      display: none;
-      width: 100%;
-      background: var(--paper-bg);
-      border-radius: 12px;
-      padding: 32px 26px;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
-      position: relative;
-      border: 1px solid #e6dfd3;
-      animation: unfoldLetter 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    .letter-card.visible {
-      display: block;
-    }
-
-    @keyframes unfoldLetter {
-      from {
-        opacity: 0;
-        transform: translateY(25px) scale(0.96);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
-    .letter-header {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 1.15rem;
-      color: #857d73;
-      margin-bottom: 18px;
-      border-bottom: 1px solid #ece5d8;
-      padding-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .letter-body {
-      font-family: Georgia, "Times New Roman", serif;
-      font-style: italic;
-      font-size: 1.14rem;
-      line-height: 1.65;
-      color: var(--ink-color);
-      min-height: 210px;
-    }
-
-    .letter-line {
-      opacity: 0;
-      transform: translateY(8px);
-      transition: opacity 0.85s ease, transform 0.85s ease;
-      margin-bottom: 15px;
-    }
-
-    .letter-line.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .signature {
-      margin-top: 18px;
-      font-weight: 600;
-      color: var(--accent);
-    }
-
-    .reply-section {
-      margin-top: 24px;
-      padding-top: 20px;
-      border-top: 1px dashed #dcd3c4;
-      opacity: 0;
-      transform: translateY(10px);
-      transition: opacity 0.85s ease, transform 0.85s ease;
-      pointer-events: none;
-    }
-
-    .reply-section.show {
-      opacity: 1;
-      transform: translateY(0);
-      pointer-events: auto;
-    }
-
-    .reply-prompt {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 1.05rem;
-      font-weight: 600;
-      color: #4a453e;
-      margin-bottom: 10px;
-    }
-
-    .input-group {
-      display: flex;
-      gap: 8px;
-      flex-direction: column;
-    }
-
-    input[type="text"] {
-      width: 100%;
-      padding: 12px 14px;
-      border: 1px solid #d5cbbd;
-      border-radius: 8px;
-      background: #fffdf9;
-      font-size: 0.95rem;
-      color: var(--ink-color);
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    input[type="text"]:focus {
-      border-color: var(--accent);
-    }
-
-    .btn-submit {
-      width: 100%;
-      padding: 12px;
-      border: none;
-      border-radius: 8px;
-      background: var(--accent);
-      color: #fff;
-      font-weight: 600;
-      font-size: 0.95rem;
-      cursor: pointer;
-      transition: background 0.2s, transform 0.1s;
-    }
-
-    .btn-submit:hover {
-      background: #633039;
-    }
-
-    .btn-submit:active {
-      transform: scale(0.99);
-    }
-
-    .feedback-msg {
-      margin-top: 10px;
-      font-size: 0.88rem;
-      color: #2e6b4e;
-      text-align: center;
-      font-weight: 500;
-      min-height: 20px;
-    }
-  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
   <div class="particles"></div>
+  <div class="petals" id="petals" aria-hidden="true"></div>
+
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <defs>
+      <radialGradient id="heart"><stop offset="0" stop-color="#fff0c2"/><stop offset="1" stop-color="#d9a455"/></radialGradient>
+      <radialGradient id="shade"><stop offset="0.25" stop-color="#a21e4f" stop-opacity="0.45"/><stop offset="1" stop-color="#a21e4f" stop-opacity="0"/></radialGradient>
+      <g id="petal1"><ellipse cx="50" cy="24" rx="15" ry="24"/></g>
+    </defs>
+    <symbol id="blossom" viewBox="0 0 100 100">
+      <g fill="currentColor">
+        <use href="#petal1"/><use href="#petal1" transform="rotate(72 50 50)"/><use href="#petal1" transform="rotate(144 50 50)"/><use href="#petal1" transform="rotate(216 50 50)"/><use href="#petal1" transform="rotate(288 50 50)"/>
+      </g>
+      <circle cx="50" cy="50" r="40" fill="url(#shade)"/>
+      <g fill="none" stroke="#fff" stroke-opacity="0.4" stroke-width="1.1" stroke-linecap="round">
+        <path d="M50 44V10"/><path d="M50 44V10" transform="rotate(72 50 50)"/><path d="M50 44V10" transform="rotate(144 50 50)"/><path d="M50 44V10" transform="rotate(216 50 50)"/><path d="M50 44V10" transform="rotate(288 50 50)"/>
+      </g>
+      <circle cx="50" cy="50" r="10" fill="url(#heart)"/>
+      <g fill="#b9812f"><circle cx="50" cy="44" r="1.6"/><circle cx="55" cy="52" r="1.6"/><circle cx="45" cy="52" r="1.6"/></g>
+    </symbol>
+    <symbol id="leaf" viewBox="0 0 100 100">
+      <path d="M4 50C24 12 76 12 96 50C76 88 24 88 4 50Z" fill="currentColor"/>
+      <path d="M8 50H92" stroke="#fff" stroke-opacity="0.35" stroke-width="1.4" fill="none"/>
+    </symbol>
+  </svg>
 
   <div class="stage">
     <div class="envelope-wrapper" id="envelope" onclick="openLetter()">
+      <div class="florals" id="florals" aria-hidden="true"></div>
+      <div class="wreath" id="wreath" aria-hidden="true"></div>
       <div class="letter-peek"></div>
       <div class="envelope-flap"></div>
 
@@ -480,6 +73,8 @@
     <p class="tap-hint" id="tapHint">Tap the seal to open</p>
 
     <div class="letter-card" id="letterCard">
+      <svg class="card-bloom" viewBox="0 0 100 100" style="top:-24px;right:-14px;width:62px;height:62px;color:#f4a9bc;transform:rotate(14deg)" aria-hidden="true"><use href="#leaf" style="color:#6f8f6a" transform="translate(-34 30) rotate(-30 50 50) scale(.7)"/><use href="#blossom"/></svg>
+      <svg class="card-bloom" viewBox="0 0 100 100" style="bottom:-18px;left:-12px;width:48px;height:48px;color:#fbd3dc;transform:rotate(-10deg)" aria-hidden="true"><use href="#blossom"/></svg>
       <div class="letter-header">
         <span>Hey!</span>
         <span>&#10022;</span>
@@ -502,98 +97,6 @@
     </div>
   </div>
 
-  <script>
-    // Optional: Add your WhatsApp number with country code (e.g. "919876543210")
-    // if you want her phone to open WhatsApp directly when she taps Share.
-    const YOUR_WHATSAPP_NUMBER = "";
-    let isOpening = false;
-
-    function openLetter() {
-      if (isOpening) return;
-      isOpening = true;
-
-      const envelope = document.getElementById('envelope');
-      const sealContainer = document.getElementById('sealContainer');
-      const tapHint = document.getElementById('tapHint');
-      const letterCard = document.getElementById('letterCard');
-
-      const pieceBR = document.getElementById('pieceBR');
-      const pieceBL = document.getElementById('pieceBL');
-      const pieceTR = document.getElementById('pieceTR');
-      const pieceTL = document.getElementById('pieceTL');
-
-      tapHint.style.opacity = '0';
-
-      sealContainer.classList.add('show-cracks');
-
-      setTimeout(() => {
-        sealContainer.classList.add('hide-cracks');
-        pieceBR.classList.add('drop');
-      }, 950);
-
-      setTimeout(() => {
-        pieceBL.classList.add('drop');
-      }, 1500);
-
-      setTimeout(() => {
-        pieceTR.classList.add('drop');
-      }, 2050);
-
-      setTimeout(() => {
-        pieceTL.classList.add('drop');
-      }, 2600);
-
-      setTimeout(() => {
-        envelope.classList.add('flap-open');
-      }, 3350);
-
-      setTimeout(() => {
-        envelope.classList.add('opened');
-      }, 4450);
-
-      setTimeout(() => {
-        envelope.style.display = 'none';
-        tapHint.style.display = 'none';
-        letterCard.classList.add('visible');
-        revealLines();
-      }, 5250);
-    }
-
-    function revealLines() {
-      const lines = document.querySelectorAll('.letter-line');
-      lines.forEach((line, index) => {
-        setTimeout(() => {
-          line.classList.add('show');
-        }, 500 + index * 1450);
-      });
-
-      setTimeout(() => {
-        document.getElementById('replySection').classList.add('show');
-      }, 500 + lines.length * 1450);
-    }
-
-    function handleReply() {
-      const val = document.getElementById('contactInput').value.trim();
-      const feedback = document.getElementById('feedbackMsg');
-
-      if (!val) {
-        feedback.style.color = '#8c2d38';
-        feedback.textContent = 'Type your handle or number first!';
-        return;
-      }
-
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(val).catch(() => {});
-      }
-
-      if (YOUR_WHATSAPP_NUMBER) {
-        const text = encodeURIComponent("Hey Rahul! Saw your note - here is my contact: " + val);
-        window.open("https://wa.me/" + YOUR_WHATSAPP_NUMBER + "?text=" + text, "_blank");
-      }
-
-      feedback.style.color = '#2e6b4e';
-      feedback.textContent = 'Saved! Thanks for making my day.';
-    }
-  </script>
+  <script src="script.js"></script>
 </body>
 </html>
